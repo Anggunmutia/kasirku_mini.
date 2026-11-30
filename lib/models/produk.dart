@@ -1,3 +1,4 @@
+import 'exceptions.dart';
 abstract class Produk {
   final String kode;
   String nama;
@@ -20,6 +21,27 @@ abstract class Produk {
     _harga = nilai;
   }
   int get stok => _stok;
+
+  String? catatan; // tidak semua produk punya catatan
+  DateTime? waktuRestockTerakhir; // null sampai produk pernah direstok
+
+  void tambahStok(int jumlah, [String? catatan]) {
+    _stok += jumlah;
+    tersedia = _stok > 0;
+    waktuRestockTerakhir = DateTime.now();
+    if (catatan != null) this.catatan = catatan;
+  }
+
+  //method untuk mengurangi stok
+  void kurangiStok(int jumlah) {
+    if (jumlah > _stok) {
+      throw StokTidakCukupException(
+        'Stok $nama tidak cukup (tersedia: $_stok, diminta: $jumlah)',
+      );
+    }
+    _stok -= jumlah;
+    tersedia = _stok > 0;
+  }
 // ... method tampilkanInfo, tambahStok, aturDiskon, cetakStruk dari pertemuan 3
 // tetap ada di sini, sesuaikan referensi 'harga'/'stok' jadi getter di
   double hitungPajak();
